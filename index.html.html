@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LTED Wrapped 2026</title>
+  <style>
+    /* ==========================================================================
+       100% SELF-CONTAINED CSS (ZERO EXTERNAL CDNs — WORKS OFFLINE & IN TEAMS)
+       ========================================================================== */
+    :root {
+      --spotify-green: #1ED760;
+      --acid-lime: #D7FF00;
+      --hot-magenta: #FF2E93;
+      --electric-purple: #8C30F5;
+      --warm-coral: #FF5722;
+      --cobalt-blue: #2563EB;
+      --cyber-cyan: #00F5D4;
+      --cream: #FFF8E7;
+      --charcoal: #121212;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #09090B;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-wrapped {
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .font-mono-stat {
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Ambient blurred backdrop behind desktop story card */
+    .ambient-bg {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      filter: blur(90px) saturate(165%);
+      opacity: 0.5;
+      transition: background 0.7s ease;
+      pointer-events: none;
+    }
+
+    /* Desktop Side Nav Arrows */
+    .desktop-nav-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      z-index: 20;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .desktop-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav-btn {
+        display: flex;
+      }
+      #desktop-prev { margin-right: 24px; }
+      #desktop-next { margin-left: 24px; }
+    }
+
+    /* Story Container */
+    #story-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      max-width: 450px;
+      max-height: 850px;
+      background: #121212;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    @media (min-width: 520px) {
+      #story-frame {
+        height: 92dvh;
+        border-radius: 28px;
+      }
+    }
+
+    /* Top Header & Progress Bar */
+    .story-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: 12px 12px 8px 12px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.2), transparent);
+    }
+
+    .progress-bar-row {
+      display: flex;
+      gap: 4px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 9999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #ffffff;
+      border-radius: 9999px;
+      width: 0%;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #1ED760;
+      color: #121212;
+      font-weight: 900;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .now-playing {
+      display: none;
+      font-size: 9px;
+      font-weight: 800;
+      color: #1ED760;
+      margin-top: 2px;
+    }
+
+    .now-playing.visible {
+      display: block;
+    }
+
+    .pill-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .auto-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #1ED760;
+    }
+
+    .auto-dot.off {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Individual Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 62px 20px 38px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.03);
+      transition: opacity 0.35s ease, transform 0.4s ease;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .slide::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* Staggered entrance animations */
+    .slide .anim-item {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .slide.active .anim-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.active .delay-1 { transition-delay: 0.05s; }
+    .slide.active .delay-2 { transition-delay: 0.14s; }
+    .slide.active .delay-3 { transition-delay: 0.22s; }
+    .slide.active .delay-4 { transition-delay: 0.30s; }
+    .slide.active .delay-5 { transition-delay: 0.38s; }
+
+    /* Patterns */
+    .halftone-dots {
+      background-image: radial-gradient(rgba(18, 18, 18, 0.22) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+
+    .halftone-dots-light {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
+      background-size: 16px 16px;
+    }
+
+    .wrapped-stripes {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(18, 18, 18, 0.09),
+        rgba(18, 18, 18, 0.09) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+
+    .wrapped-stripes-light {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.07),
+        rgba(255, 255, 255, 0.07) 12px,
+        transparent 12px,
+        transparent 24px
+      );
+    }
+
+    /* Brutalist Card Borders & Shadows */
+    .wrapped-box {
+      border: 2.5px solid #121212;
+      box-shadow: 5px 5px 0px #121212;
+    }
+
+    .wrapped-box-sm {
+      border: 2px solid #121212;
+      box-shadow: 3.5px 3.5px 0px #121212;
+    }
+
+    .wrapped-box-lime {
+      border: 2.5px solid #D7FF00;
+      box-shadow: 5px 5px 0px #D7FF00;
+    }
+
+    /* Utility Layout Classes */
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .flex-col { display: flex; flex-direction: column; }
+    .flex-row { display: flex; flex-direction: row; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gap-2 { gap: 8px; }
+    .gap-2-5 { gap: 10px; }
+    .gap-3 { gap: 12px; }
+    .text-center { text-align: center; }
+    .w-full { width: 100%; }
+
+    .kicker-pill {
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .slide-h2 {
+      font-weight: 900;
+      font-size: 29px;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      margin-top: 8px;
+    }
+
+    /* Slide 1 Intro Decorative Shapes & Typography */
+    .shape-top-right {
+      pointer-events: none;
+      position: absolute;
+      top: -40px;
+      right: -48px;
+      width: 176px;
+      height: 176px;
+      border-radius: 9999px;
+      background: #1ED760;
+      opacity: 0.95;
+    }
+
+    .shape-mid-left {
+      pointer-events: none;
+      position: absolute;
+      top: 96px;
+      left: -64px;
+      width: 144px;
+      height: 176px;
+      border-radius: 24px;
+      transform: rotate(12deg);
+      background: #FF2E93;
+      opacity: 0.95;
+    }
+
+    .shape-bot-right {
+      pointer-events: none;
+      position: absolute;
+      bottom: 40px;
+      right: -56px;
+      width: 144px;
+      height: 144px;
+      border-radius: 9999px;
+      background: #D7FF00;
+      opacity: 0.95;
+    }
+
+    .hero-title {
+      font-weight: 900;
+      font-size: 50px;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .cta-btn-green {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 9999px;
+      background: #1ED760;
+      color: #121212;
+      border: none;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.45);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .cta-btn-green:active {
+      transform: scale(0.97);
+    }
+
+    /* Keyframe Animations */
+    @keyframes vinylSkip {
+      0%, 86%, 100% { transform: rotate(0deg) translateX(0); }
+      89% { transform: rotate(-9deg) translateX(-4px); }
+      93% { transform: rotate(6deg) translateX(4px); }
+      96% { transform: rotate(-3deg) translateX(-2px); }
+    }
+
+    @keyframes equalizer {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    @keyframes steamRise {
+      0% { transform: translateY(4px) scale(0.95); opacity: 0.4; }
+      50% { transform: translateY(-4px) scale(1.05); opacity: 0.95; }
+      100% { transform: translateY(-10px) scale(0.95); opacity: 0.3; }
+    }
+
+    @keyframes poolWave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    @keyframes poolBob1 {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    @keyframes poolBob2 {
+      0%, 100% { transform: translateY(-4px) rotate(1.5deg); }
+      50% { transform: translateY(5px) rotate(-1.5deg); }
+    }
+
+    @keyframes signPulse {
+      0%, 100% { box-shadow: 0 0 0px rgba(215, 255, 0, 0), 4px 4px 0px #1ED760; }
+      50% { box-shadow: 0 0 22px rgba(215, 255, 0, 0.75), 4px 4px 0px #1ED760; }
+    }
+
+    @keyframes rickCardPop {
+      0% { opacity: 0; transform: translateY(18px) scale(0.85); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes presentWiggle {
+      0%, 84%, 100% { transform: rotate(0deg) scale(1); }
+      88% { transform: rotate(-4deg) scale(1.04); }
+      92% { transform: rotate(4deg) scale(1.04); }
+      96% { transform: rotate(-2deg) scale(1.02); }
+    }
+
+    .vinyl-glitch { animation: vinylSkip 3s ease-in-out infinite; }
+    .steam-anim { animation: steamRise 2.4s ease-in-out infinite; }
+    .pool-wave-anim { animation: poolWave 5s linear infinite; }
+    .pool-bob-1 { animation: poolBob1 3.2s ease-in-out infinite; }
+    .pool-bob-2 { animation: poolBob2 3.6s ease-in-out infinite; }
+
+    /* Equalizer bars */
+    .eq-wrap { display: flex; align-items: flex-end; gap: 2px; height: 14px; color: #1ED760; }
+    .eq-bar { width: 3px; height: 6px; background: currentColor; border-radius: 2px; }
+    .playing .eq-bar:nth-child(1) { animation: equalizer 0.48s ease-in-out infinite; }
+    .playing .eq-bar:nth-child(2) { animation: equalizer 0.38s ease-in-out infinite 0.12s; }
+    .playing .eq-bar:nth-child(3) { animation: equalizer 0.6s ease-in-out infinite 0.25s; }
+    .playing .eq-bar:nth-child(4) { animation: equalizer 0.42s ease-in-out infinite 0.08s; }
+
+    /* Animated Bars */
+    .genre-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .month-bar {
+      width: 100%;
+      height: 0%;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Rolling Circles dropping into the Pool on Slide 9 */
+    .rolling-circle {
+      opacity: 0;
+      transform: translateX(-180px) translateY(-130px) rotate(-540deg) scale(0.65);
+      transition: transform 1.15s cubic-bezier(0.22, 1.28, 0.42, 1), opacity 0.4s ease;
+    }
+
+    .rolling-circle.from-right {
+      transform: translateX(180px) translateY(-130px) rotate(540deg) scale(0.65);
+    }
+
+    .slide.active .rolling-circle {
+      opacity: 1;
+      transform: translateX(0) translateY(0) rotate(0deg) scale(1);
+    }
+
+    .slide.active .roll-delay-1 { transition-delay: 0.12s; }
+    .slide.active .roll-delay-2 { transition-delay: 0.34s; }
+    .slide.active .roll-delay-3 { transition-delay: 0.56s; }
+    .slide.active .roll-delay-4 { transition-delay: 0.78s; }
+
+    /* Pure CSS 3D Rotating Christmas Tree & Dropping Staff Baubles (Slide 10) */
+    .well-done-sign {
+      opacity: 0;
+      transform: scale(0.85) translateY(8px);
+      transition: all 0.6s ease 1.1s;
+    }
+
+    .slide.active .well-done-sign {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      animation: signPulse 2.2s ease-in-out infinite 1.7s;
+    }
+
+    .xmas-3d-viewport {
+      position: relative;
+      width: 100%;
+      height: 272px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #xmas-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Wrapped Present under Tree */
+    .rick-present-box {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.85);
+      z-index: 50;
+      text-decoration: none;
+    }
+
+    .slide.active .rick-present-box.revealed {
+      pointer-events: auto !important;
+      animation: rickCardPop 0.55s ease forwards, presentWiggle 2.8s ease-in-out infinite 0.7s;
+    }
+
+    /* Interactive tap zones */
+    .tap-zone-left {
+      position: absolute;
+      top: 58px;
+      bottom: 36px;
+      left: 0;
+      width: 30%;
+      z-index: 15;
+      cursor: pointer;
+    }
+
+    .tap-zone-right {
+      position: absolute;
+      top: 58px;
+      bottom: 36px;
+      right: 0;
+      width: 70%;
+      z-index: 15;
+      cursor: pointer;
+    }
+
+    .interactive-layer {
+      position: relative;
+      z-index: 35;
+      touch-action: manipulation;
+    }
+
+    /* Footer */
+    .story-footer {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    .footer-pill {
+      pointer-events: auto;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 60;
+      padding: 10px 20px;
+      border-radius: 9999px;
+      background: #121212;
+      color: #1ED760;
+      border: 2px solid #1ED760;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Gift Modal */
+    #gift-fallback-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #gift-fallback-modal.open {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Background Glow -->
+  <div id="ambient-bg" class="ambient-bg" style="background: radial-gradient(circle, #1ED760, #FF2E93);"></div>
+
+  <!-- Desktop Previous Button -->
+  <button id="desktop-prev" aria-label="Previous Slide" class="desktop-nav-btn">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+  </button>
+
+  <!-- Main Story Frame -->
+  <main id="story-frame">
+
+    <!-- Top Overlay: 10-Segment Progress Bar & Controls -->
+    <header class="story-header">
+      <div id="progress-container" class="progress-bar-row"></div>
+
+      <div class="header-controls">
+        <div class="brand-group">
+          <span class="brand-badge">LT</span>
+          <div>
+            <div class="brand-title">
+              LTED Wrapped <span style="color:#D7FF00;">2026</span>
+            </div>
+            <div id="now-playing-tag" class="now-playing">
+              Now Playing: Teams Call Techno Remix
+            </div>
+          </div>
+        </div>
+
+        <div class="pill-controls">
+          <button id="autoplay-toggle" title="Toggle Auto-Advance" class="pill-btn">
+            <span id="autoplay-dot" class="auto-dot"></span>
+            <span id="autoplay-label">Auto</span>
+          </button>
+
+          <button id="audio-toggle" title="Play / Mute Soundtrack" class="pill-btn">
+            <div id="eq-bars" class="eq-wrap">
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+              <span class="eq-bar"></span>
+            </div>
+            <span id="audio-label">Muted</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Invisible Left (30%) / Right (70%) Tap Zones -->
+    <div id="tap-left" class="tap-zone-left" title="Previous"></div>
+    <div id="tap-right" class="tap-zone-right" title="Next"></div>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 1: INTRO                                            -->
+    <!-- ========================================================= -->
+    <section class="slide active halftone-dots-light" data-index="0" data-bg="radial-gradient(circle, #1ED760, #FF2E93)" style="background-color: #121212; color: #ffffff;">
+      <div class="shape-top-right"></div>
+      <div class="shape-mid-left"></div>
+      <div class="shape-bot-right"></div>
+
+      <div class="anim-item delay-1" style="position:relative; z-index:10; margin-top:4px;">
+        <span class="kicker-pill wrapped-box-sm" style="background:#D7FF00; color:#121212; letter-spacing:0.02em;">
+          OFFICE OF LEARNING, TEACHING &amp; EDUCATION DESIGN
+        </span>
+      </div>
+
+      <div class="my-auto" style="position:relative; z-index:10; padding:8px 0;">
+        <div class="anim-item delay-2">
+          <h1 class="hero-title">
+            <span style="color:#ffffff; display:block;">LTED</span>
+            <span style="color:#1ED760; display:block;">WRAPPED</span>
+            <span class="font-mono-stat" style="color:#D7FF00; display:block;">2026</span>
+          </h1>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box-lime" style="margin-top:26px; background:#121212; color:#ffffff; border-radius:24px; padding:18px;">
+          <p class="font-wrapped" style="font-size:20px; line-height:1.2;">
+            21 humans. <span style="color:#1ED760;">3,260+ tickets.</span><br>
+            Uncountable <span style="color:#FF2E93;">“quick questions”</span>.
+          </p>
+          <p style="font-size:13px; font-weight:700; color:rgba(255,255,255,0.82); margin-top:8px; line-height:1.45;">
+            Let’s look back at the chaos, caffeine, and breakthroughs of 2026.
+          </p>
+        </div>
+      </div>
+
+      <div class="anim-item delay-4 interactive-layer text-center">
+        <button id="start-btn" class="cta-btn-green">
+          <span>Tap to Start Wrapped (with Techno)</span>
+          <span aria-hidden="true">🔊</span>
+        </button>
+        <p style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.75); margin-top:8px;">
+          Tap right edge to advance • Left edge to rewind
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 2: 2026 LISTENING VOLUME                            -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots" data-index="1" data-bg="radial-gradient(circle, #1ED760, #D7FF00)" style="background-color: #1ED760; color: #121212;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#121212; color:#D7FF00;">
+          2026 LISTENING VOLUME
+        </span>
+        <h2 class="slide-h2" style="color:#121212;">
+          You had the ticket queue on repeat
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-2-5">
+        <div class="anim-item delay-2 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:24px; padding:16px;">
+          <div class="flex-row items-center justify-between">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:#1ED760;">
+              TOTAL 2026 CASES
+            </span>
+            <span style="padding:2px 10px; border-radius:9999px; background:#FF2E93; color:#ffffff; font-weight:800; font-size:9px; text-transform:uppercase;">
+              ALL-TIME HIGH
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline; gap:2px; margin-top:4px;">
+            <span id="counter-cases" data-target="3260" class="font-mono-stat" style="font-size:50px; color:#ffffff; line-height:1;">0</span>
+            <span class="font-mono-stat" style="font-size:36px; color:#ffffff;">+</span>
+          </div>
+          <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.8); margin-top:6px;">
+            Cases logged in 2026 (and December is still counting)
+          </p>
+        </div>
+
+        <div class="anim-item delay-3 interactive-layer wrapped-box" style="background:#FFF8E7; color:#121212; border-radius:24px; padding:14px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
+              2026 MONTHLY TEMPO (TAP BARS)
+            </span>
+            <span id="month-readout" style="font-size:11px; font-weight:800; color:#FF2E93;">
+              Peak: Feb (~450)
+            </span>
+          </div>
+
+          <div id="monthly-bars" style="height:94px; display:flex; align-items:flex-end; gap:6px; padding-top:8px; padding-bottom:4px; border-bottom:2px solid #121212;"></div>
+
+          <div class="flex-row justify-between" style="font-size:10px; font-weight:800; margin-top:4px; padding:0 2px;">
+            <span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span>
+            <span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span>
+          </div>
+        </div>
+
+        <div class="anim-item delay-4 flex-col gap-2">
+          <div class="wrapped-box-sm" style="background:#D7FF00; color:#121212; border-radius:16px; padding:10px 14px;">
+            <p class="font-wrapped" style="font-size:12px; line-height:1.35;">
+              🔥 Peak Listening Month: <span style="text-decoration:underline;">February 2026 (~450)</span> — Semester 1 hit like a bass drop.
+            </p>
+          </div>
+
+          <div class="grid-2 gap-2">
+            <div class="wrapped-box-sm text-center" style="background:#FFF8E7; color:#121212; border-radius:16px; padding:8px 10px;">
+              <span style="font-size:11px; font-weight:800;">📈 Jun/Jul Spike: <span style="color:#8C30F5;">~735</span></span>
+            </div>
+            <div class="wrapped-box-sm text-center" style="background:#FFF8E7; color:#121212; border-radius:16px; padding:8px 10px;">
+              <span style="font-size:11px; font-weight:800;">🧊 Chillest Aug: <span style="color:#2563EB;">~210</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 3: TOP QUEUE GENRES                                 -->
+    <!-- ========================================================= -->
+    <section class="slide wrapped-stripes-light" data-index="2" data-bg="radial-gradient(circle, #8C30F5, #FF2E93)" style="background-color: #7C2AE8; color: #ffffff;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill wrapped-box-sm" style="background:#D7FF00; color:#121212;">
+          YOUR TOP QUEUE GENRES
+        </span>
+        <h2 class="slide-h2" style="color:#ffffff;">
+          Who carried the beat in 2026
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-2-5">
+        <div class="anim-item delay-2 wrapped-box-lime" style="background:#121212; color:#ffffff; border-radius:18px; padding:14px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <div class="flex-row items-center gap-2-5">
+              <span class="font-mono-stat" style="width:28px; height:28px; border-radius:8px; background:#D7FF00; color:#121212; font-size:12px; display:flex; align-items:center; justify-content:center;">#1</span>
+              <div>
+                <h3 class="font-wrapped" style="font-size:15px; line-height:1.1;">Learning Technology</h3>
+                <span style="font-size:9px; font-weight:800; color:#D7FF00; text-transform:uppercase; display:block; margin-top:2px;">★ UNDISPUTED #1 STREAMED</span>
+              </div>
+            </div>
+            <span class="font-mono-stat" style="font-size:16px; color:#D7FF00;">~2,000+</span>
+          </div>
+          <div style="width:100%; height:10px; background:rgba(255,255,255,0.15); border-radius:9999px; overflow:hidden;">
+            <div class="genre-fill" style="background:#D7FF00;" data-width="94%"></div>
+          </div>
+        </div>
+
+        <div class="anim-item delay-2 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:18px; padding:14px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <div class="flex-row items-center gap-2-5">
+              <span class="font-mono-stat" style="width:28px; height:28px; border-radius:8px; background:#ffffff; color:#121212; font-size:12px; display:flex; align-items:center; justify-content:center;">#2</span>
+              <h3 class="font-wrapped" style="font-size:15px; line-height:1.1;">System Team</h3>
+            </div>
+            <span class="font-mono-stat" style="font-size:16px; color:#ffffff;">~850+</span>
+          </div>
+          <div style="width:100%; height:10px; background:rgba(255,255,255,0.15); border-radius:9999px; overflow:hidden;">
+            <div class="genre-fill" style="background:#ffffff;" data-width="46%"></div>
+          </div>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:18px; padding:14px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <div class="flex-row items-center gap-2-5">
+              <span class="font-mono-stat" style="width:28px; height:28px; border-radius:8px; background:#00F5D4; color:#121212; font-size:12px; display:flex; align-items:center; justify-content:center;">#3</span>
+              <h3 class="font-wrapped" style="font-size:15px; line-height:1.1;">Learning Design</h3>
+            </div>
+            <span class="font-mono-stat" style="font-size:16px; color:#00F5D4;">~350+</span>
+          </div>
+          <div style="width:100%; height:10px; background:rgba(255,255,255,0.15); border-radius:9999px; overflow:hidden;">
+            <div class="genre-fill" style="background:#00F5D4;" data-width="24%"></div>
+          </div>
+        </div>
+
+        <div class="anim-item delay-4 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:18px; padding:14px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <div class="flex-row items-center gap-2-5">
+              <span class="font-mono-stat" style="width:28px; height:28px; border-radius:8px; background:#FF2E93; color:#ffffff; font-size:12px; display:flex; align-items:center; justify-content:center;">#4</span>
+              <h3 class="font-wrapped" style="font-size:15px; line-height:1.1;">LTED Leads</h3>
+            </div>
+            <span class="font-mono-stat" style="font-size:16px; color:#FF2E93;">~45+</span>
+          </div>
+          <div style="width:100%; height:10px; background:rgba(255,255,255,0.15); border-radius:9999px; overflow:hidden;">
+            <div class="genre-fill" style="background:#FF2E93;" data-width="11%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="anim-item delay-5 text-center">
+        <p style="font-size:12px; font-weight:800; color:#D7FF00;">
+          4 genres. 1 unstoppable LTED rotation.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 4: CAFFEINE & TEA SOUNDTRACK                        -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots" data-index="3" data-bg="radial-gradient(circle, #FF5722, #D7FF00)" style="background-color: #FF5722; color: #121212;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#121212; color:#D7FF00;">
+          2026 LIQUID FUEL
+        </span>
+        <h2 class="slide-h2" style="color:#121212;">
+          Your Caffeine &amp; Tea Soundtrack
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-2-5">
+        <div class="anim-item delay-2 wrapped-box" style="background:#FFF8E7; color:#121212; border-radius:24px; padding:16px;">
+          <div class="flex-row justify-between" style="align-items:flex-start;">
+            <div>
+              <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#FF5722; display:block;">
+                ESTIMATED ON-CAMPUS BREWS
+              </span>
+              <div style="display:flex; align-items:baseline; gap:2px; margin-top:4px;">
+                <span class="font-mono-stat" style="font-size:42px;">~</span>
+                <span id="counter-cups" data-target="8200" class="font-mono-stat" style="font-size:44px; line-height:1;">0</span>
+                <span class="font-mono-stat" style="font-size:38px;">+</span>
+              </div>
+              <p class="font-wrapped" style="font-size:14px; margin-top:4px;">
+                Cups of Tea &amp; Coffee Consumed!
+              </p>
+            </div>
+            <div class="steam-anim" style="font-size:26px;" aria-hidden="true">☕🫖</div>
+          </div>
+
+          <div class="flex-row gap-2" style="flex-wrap:wrap; margin-top:12px;">
+            <span style="padding:4px 12px; border-radius:9999px; background:#121212; color:#ffffff; font-weight:800; font-size:11px;">
+              ☕ ~5,100 Coffees
+            </span>
+            <span style="padding:4px 12px; border-radius:9999px; background:#D7FF00; color:#121212; border:1.5px solid #121212; font-weight:800; font-size:11px;">
+              🫖 ~3,100 Teas
+            </span>
+          </div>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:24px; padding:14px;">
+          <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#D7FF00; display:block; margin-bottom:4px;">
+            THE WRAPPED MATH
+          </span>
+          <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.9); line-height:1.45;">
+            <span style="color:#1ED760; font-weight:800;">21 LTED staff</span> × <span style="color:#D7FF00; font-weight:800;">~3.4 campus days/wk</span> (3 standard days + occasional full 5-day weeks) across ~46 weeks ≈ <span style="text-decoration:underline; font-weight:800;">3,280 campus workdays</span> × ~2.5 cups/day.
+          </p>
+        </div>
+
+        <div class="anim-item delay-4 flex-col gap-2">
+          <div class="wrapped-box-sm" style="background:#D7FF00; color:#121212; border-radius:16px; padding:10px 14px;">
+            <span style="font-size:9px; font-weight:800; text-transform:uppercase; opacity:0.75; display:block;">
+              TOP PAIRING
+            </span>
+            <p class="font-wrapped" style="font-size:12.5px; margin-top:2px;">
+              10:30 AM Flat White + “Just jumping on a quick call”
+            </p>
+          </div>
+
+          <div class="text-center" style="background:rgba(255,248,231,0.92); color:#121212; border-radius:16px; padding:8px 12px; border:1.5px solid rgba(18,18,18,0.25);">
+            <p style="font-size:11px; font-weight:800;">
+              🧽 Every single mug washed by hand when the dishwasher quit (3 times).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 5: ROGUE DMs & TEAMS CALL LYRICS                    -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots-light" data-index="4" data-bg="radial-gradient(circle, #8C30F5, #1ED760)" style="background-color: #8C30F5; color: #ffffff;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#D7FF00; color:#121212;">
+          VIP BACKSTAGE PASS &amp; LYRICS
+        </span>
+        <h2 class="slide-h2" style="color:#ffffff;">
+          “Quick question...” in your private DMs.
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-3">
+        <div class="anim-item delay-2 wrapped-box-lime flex-row items-center justify-between gap-3" style="background:#121212; color:#ffffff; border-radius:24px; padding:16px;">
+          <div>
+            <div style="display:flex; align-items:baseline; gap:6px;">
+              <span id="counter-dms" data-target="147" class="font-mono-stat" style="font-size:36px; color:#D7FF00; line-height:1;">0</span>
+              <span class="font-wrapped" style="font-size:14px; color:#1ED760;">Private Teams DMs</span>
+            </div>
+            <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:6px; line-height:1.35;">
+              Sent directly to LTs by staff bypassing the Service portal to talk to their favourites. 😉
+            </p>
+          </div>
+          <span style="font-size:30px; flex-shrink:0;" aria-hidden="true">💬</span>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box" style="background:#1ED760; color:#121212; border-radius:24px; padding:16px;">
+          <div class="flex-row items-center justify-between" style="margin-bottom:8px;">
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; background:#121212; color:#1ED760; padding:3px 10px; border-radius:9999px;">
+              2026 TEAMS CALL LYRIC BINGO
+            </span>
+            <span style="font-size:11px; font-weight:800;">🎙️ LIVE</span>
+          </div>
+          <div class="flex-col" style="gap:6px; font-weight:800; font-size:12.5px;">
+            <p style="background:rgba(255,255,255,0.82); padding:6px 12px; border-radius:12px; border:1.5px solid #121212;">
+              “Sorry, I was on mute!”
+            </p>
+            <p style="background:rgba(255,255,255,0.82); padding:6px 12px; border-radius:12px; border:1.5px solid #121212;">
+              “Can everyone see my screen?”
+            </p>
+            <p style="background:rgba(255,255,255,0.82); padding:6px 12px; border-radius:12px; border:1.5px solid #121212;">
+              “You’re frozen... wait, you’re back.”
+            </p>
+            <p style="background:rgba(255,255,255,0.82); padding:6px 12px; border-radius:12px; border:1.5px solid #121212;">
+              “Let’s take that offline.”
+            </p>
+            <p style="background:rgba(255,255,255,0.82); padding:6px 12px; border-radius:12px; border:1.5px solid #121212;">
+              “Quick share screen?”
+            </p>
+            <p style="background:#121212; color:#D7FF00; padding:6px 12px; border-radius:12px;">
+              “I’ll give you 5 minutes back.” ✨
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 6: GREATEST HITS & PROJECTS                         -->
+    <!-- ========================================================= -->
+    <section class="slide wrapped-stripes" data-index="5" data-bg="radial-gradient(circle, #2563EB, #00F5D4)" style="background-color: #2563EB; color: #ffffff;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#D7FF00; color:#121212;">
+          2026 GREATEST HITS
+        </span>
+        <h2 class="slide-h2" style="color:#ffffff;">
+          Platinum albums shipped across AUT.
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-3">
+        <div class="anim-item delay-2 grid-2 gap-3">
+          <div class="wrapped-box" style="background:#FFF8E7; color:#121212; border-radius:24px; padding:16px;">
+            <span class="font-mono-stat" style="font-size:38px; color:#2563EB; line-height:1; display:block;">46</span>
+            <h3 class="font-wrapped" style="font-size:14px; margin-top:6px;">LTED Projects</h3>
+            <p style="font-size:11px; font-weight:700; opacity:0.75; margin-top:4px; line-height:1.35;">Completed end-to-end in 2026.</p>
+          </div>
+
+          <div class="wrapped-box" style="background:#FFF8E7; color:#121212; border-radius:24px; padding:16px;">
+            <span class="font-mono-stat" style="font-size:38px; color:#FF2E93; line-height:1; display:block;">56</span>
+            <h3 class="font-wrapped" style="font-size:14px; margin-top:6px;">Learn Workshops</h3>
+            <p style="font-size:11px; font-weight:700; opacity:0.75; margin-top:4px; line-height:1.35;">Upskilling staff one session at a time.</p>
+          </div>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box-lime flex-row items-center justify-between gap-3" style="background:#121212; color:#ffffff; border-radius:24px; padding:16px;">
+          <div>
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#1ED760; display:block;">
+              AUT FACULTY PROJECTS
+            </span>
+            <h3 class="font-wrapped" style="font-size:22px; margin-top:2px;">
+              15 out of 22 <span style="color:#D7FF00;">Done</span>
+            </h3>
+            <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.8); margin-top:4px; line-height:1.35;">
+              68% wrapped up and still climbing strong into December!
+            </p>
+          </div>
+
+          <div style="position:relative; width:64px; height:64px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+            <svg width="64" height="64" style="transform:rotate(-90deg);" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="26" stroke="rgba(255,255,255,0.18)" stroke-width="6" fill="none"/>
+              <circle id="faculty-ring" cx="30" cy="30" r="26" stroke="#1ED760" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 1.1s ease;"/>
+            </svg>
+            <span class="font-mono-stat" style="position:absolute; font-size:12px; color:#D7FF00;">68%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 7: SKIPPING VINYL AWARD                             -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots" data-index="6" data-bg="radial-gradient(circle, #D7FF00, #FF3B30)" style="background-color: #D7FF00; color: #121212;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#121212; color:#FF5722;">
+          THE “SKIPPING VINYL” AWARD
+        </span>
+        <h2 class="slide-h2" style="color:#121212;">
+          Not every track played smoothly in 2026.
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-3">
+        <div class="anim-item delay-2 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:24px; padding:16px;">
+          <div class="flex-row items-center gap-3" style="margin-bottom:10px;">
+            <div class="vinyl-glitch" style="width:48px; height:48px; border-radius:9999px; background:#222; border:2px solid #D7FF00; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <div style="width:16px; height:16px; border-radius:9999px; background:#FF2E93; border:1.5px solid #ffffff;"></div>
+            </div>
+            <div>
+              <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#FF5722; display:block;">
+                THE 2026 OUTAGE TRILOGY
+              </span>
+              <h3 class="font-wrapped" style="font-size:16px; line-height:1.2;">
+                Canvas • Mahara • Turnitin
+              </h3>
+            </div>
+          </div>
+
+          <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.85); line-height:1.45; background:rgba(255,255,255,0.1); padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,0.15);">
+            First Canvas went down. Then Mahara. Now Turnitin is down — raising the ultimate 2026 philosophical question:
+            <span style="color:#D7FF00; font-weight:800; display:block; margin-top:6px;">
+              “Do we even need Turnitin now that we have Pools?” 🤔
+            </span>
+          </p>
+        </div>
+
+        <div class="anim-item delay-3 wrapped-box flex-row items-center justify-between gap-3" style="background:#FFF8E7; color:#121212; border-radius:24px; padding:16px;">
+          <div>
+            <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:#FF3B30; display:block;">
+              MOST TEMPERAMENTAL HARDWARE
+            </span>
+            <h3 class="font-wrapped" style="font-size:16px; margin-top:2px;">
+              The Staff Dishwasher
+            </h3>
+            <p style="font-size:12px; font-weight:700; opacity:0.75; margin-top:2px;">
+              Rivaled our LMS platforms for unscheduled downtime.
+            </p>
+          </div>
+          <div class="font-mono-stat" style="padding:10px 14px; border-radius:16px; background:#FF3B30; color:#ffffff; font-size:20px; flex-shrink:0; border:2px solid #121212;">
+            3×
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 8: TEAM VIBES                                       -->
+    <!-- ========================================================= -->
+    <section class="slide wrapped-stripes" data-index="7" data-bg="radial-gradient(circle, #00F5D4, #8C30F5)" style="background-color: #00E5B8; color: #121212;">
+      <div class="anim-item delay-1">
+        <span class="kicker-pill" style="background:#121212; color:#D7FF00;">
+          2026 CULTURE &amp; CELEBRATIONS
+        </span>
+        <h2 class="slide-h2" style="font-size:26px; color:#121212;">
+          Team Vibes &amp; New Headliners
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-3">
+        <div class="anim-item delay-2 grid-2 gap-2-5">
+          <div class="wrapped-box-sm" style="background:#FFF8E7; color:#121212; border-radius:16px; padding:12px;">
+            <div class="flex-row items-center justify-between">
+              <span class="font-mono-stat" style="font-size:24px; line-height:1;">44</span>
+              <span style="font-size:16px;" aria-hidden="true">📅</span>
+            </div>
+            <h3 class="font-wrapped" style="font-size:12px; margin-top:4px;">All-Staff Meetings</h3>
+            <p style="font-size:10px; font-weight:700; opacity:0.75; line-height:1.25; margin-top:2px;">
+              Some mysteriously cancelled—everyone’s favourite calendar alert.
+            </p>
+          </div>
+
+          <div class="wrapped-box-sm" style="background:#D7FF00; color:#121212; border-radius:16px; padding:12px;">
+            <div class="flex-row items-center justify-between">
+              <span class="font-mono-stat" style="font-size:24px; line-height:1;">8</span>
+              <span style="font-size:16px;" aria-hidden="true">🥂</span>
+            </div>
+            <h3 class="font-wrapped" style="font-size:12px; margin-top:4px;">Social Events</h3>
+            <p style="font-size:10px; font-weight:700; opacity:0.8; line-height:1.25; margin-top:2px;">
+              Maximum vibes, top-tier banter, and zero Service tickets logged.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex-col gap-3">
+          <div class="anim-item delay-2 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:16px; padding:10px 14px;">
+            <div class="flex-row items-center justify-between">
+              <span style="font-size:9px; font-weight:800; text-transform:uppercase; color:#1ED760;">
+                🎤 APPOINTED SENIOR LEARNING DESIGNERS
+              </span>
+              <span style="padding:2px 8px; border-radius:9999px; background:#8C30F5; color:#ffffff; font-weight:800; font-size:8px; text-transform:uppercase;">
+                MAIN STAGE
+              </span>
+            </div>
+            <h3 class="font-wrapped" style="font-size:14px; color:#D7FF00; margin-top:4px;">
+              Briar &amp; Jen
+            </h3>
+            <p style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:2px;">
+              Huge congrats to Briar &amp; Jen on being appointed Senior Learning Designers!
+            </p>
+          </div>
+
+          <div class="anim-item delay-3 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:16px; padding:10px 14px;">
+            <div class="flex-row items-center justify-between">
+              <span style="font-size:9px; font-weight:800; text-transform:uppercase; color:#1ED760;">
+                🎓 PHD DEFENDED &amp; MATARIKI FINALIST
+              </span>
+              <span style="padding:2px 8px; border-radius:9999px; background:#8C30F5; color:#ffffff; font-weight:800; font-size:8px; text-transform:uppercase;">
+                FINALIST
+              </span>
+            </div>
+            <h3 class="font-wrapped" style="font-size:14px; color:#D7FF00; margin-top:4px;">
+              Angela
+            </h3>
+            <p style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:2px;">
+              Defended her PhD (she’s gonna get capped! 🎓) &amp; named a finalist for the <span style="color:#D7FF00;">Hiwa-i-te-Rangi Award</span> at the AUT Matariki Awards!
+            </p>
+          </div>
+
+          <div class="anim-item delay-4 wrapped-box-sm" style="background:#121212; color:#ffffff; border-radius:16px; padding:10px 14px;">
+            <div class="flex-row items-center justify-between">
+              <span style="font-size:9px; font-weight:800; text-transform:uppercase; color:#1ED760;">
+                🏆 2026 CAULLT PEERS' CHOICE AWARD
+              </span>
+              <span style="padding:2px 8px; border-radius:9999px; background:#8C30F5; color:#ffffff; font-weight:800; font-size:8px; text-transform:uppercase;">
+                WINNER
+              </span>
+            </div>
+            <h3 class="font-wrapped" style="font-size:14px; color:#D7FF00; margin-top:4px;">
+              Nell &amp; John
+            </h3>
+            <p style="font-size:11px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:2px;">
+              Won the <span style="color:#D7FF00;">2026 CAULLT Academic Development Peers' Choice Award</span>!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 9: ROLLING CIRCLES INTO THE POOL                    -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots" data-index="8" data-bg="radial-gradient(circle, #00F5D4, #2563EB)" style="background-color: #D7FF00; color: #121212; overflow:hidden;">
+      <div class="anim-item delay-1" style="position:relative; z-index:20;">
+        <span class="kicker-pill" style="background:#121212; color:#00F5D4;">
+          2026 LEARNING IMPACT &amp; POOLS
+        </span>
+        <h2 class="slide-h2" style="font-size:26px; color:#121212;">
+          Making a Splash in the POOL
+        </h2>
+      </div>
+
+      <div class="my-auto flex-col gap-2" style="position:relative; z-index:20;">
+        <div class="grid-2 gap-2-5" style="justify-items:center;">
+          <div class="rolling-circle roll-delay-1" style="width:146px; height:146px; border-radius:9999px; background:#121212; color:#ffffff; border:3px solid #1ED760; box-shadow:0 6px 0 #121212; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:12px;">
+            <div class="pool-bob-1 flex-col items-center">
+              <span class="font-mono-stat" style="font-size:26px; color:#1ED760; line-height:1;">712</span>
+              <p class="font-wrapped" style="font-size:10.5px; color:#ffffff; line-height:1.25; margin-top:4px;">
+                staff attended our LEARN sessions
+              </p>
+            </div>
+          </div>
+
+          <div class="rolling-circle from-right roll-delay-2" style="width:146px; height:146px; border-radius:9999px; background:#FF2E93; color:#ffffff; border:3px solid #121212; box-shadow:0 6px 0 #121212; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:12px;">
+            <div class="pool-bob-2 flex-col items-center">
+              <span class="font-mono-stat" style="font-size:26px; color:#D7FF00; line-height:1;">46</span>
+              <p class="font-wrapped" style="font-size:10.5px; color:#ffffff; line-height:1.25; margin-top:4px;">
+                projects completed
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2 gap-2-5" style="justify-items:center;">
+          <div class="rolling-circle roll-delay-3" style="width:158px; height:158px; border-radius:9999px; background:#FFF8E7; color:#121212; border:3px solid #121212; box-shadow:0 6px 0 #121212; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px;">
+            <div class="pool-bob-2 flex-col items-center">
+              <span class="font-mono-stat" style="font-size:21px; color:#2563EB; line-height:1;">9 courses</span>
+              <p class="font-wrapped" style="font-size:9.5px; line-height:1.2; margin-top:4px;">
+                successfully applied POOLs &amp; wanted to show it off
+              </p>
+              <span style="margin-top:4px; padding:2px 8px; border-radius:9999px; background:#D7FF00; border:1px solid #121212; font-weight:800; font-size:8px;">
+                🐢 Slow &amp; steady wins the race
+              </span>
+            </div>
+          </div>
+
+          <div class="rolling-circle from-right roll-delay-4" style="width:158px; height:158px; border-radius:9999px; background:#121212; color:#ffffff; border:3px solid #00F5D4; box-shadow:0 6px 0 #121212; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px;">
+            <div class="pool-bob-1 flex-col items-center">
+              <span style="font-size:8px; font-weight:800; text-transform:uppercase; color:#00F5D4; margin-bottom:4px;">
+                🏊 POOLs Showcase
+              </span>
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:3px;">
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#1ED760; color:#121212; font-size:8px;">COM719</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#D7FF00; color:#121212; font-size:8px;">EDST7125</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#FF2E93; color:#ffffff; font-size:8px;">HRMG701</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#00F5D4; color:#121212; font-size:8px;">BSYS842</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#8C30F5; color:#ffffff; font-size:8px;">ARCG810</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#FFF8E7; color:#121212; font-size:8px;">LAWS791</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#FF5722; color:#ffffff; font-size:8px;">LAWS510</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#1ED760; color:#121212; font-size:8px;">ENBU614</span>
+                <span class="font-mono-stat" style="padding:2px 5px; border-radius:4px; background:#D7FF00; color:#121212; font-size:8px;">MAOH701</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated Water Pool -->
+      <div style="pointer-events:none; position:absolute; left:0; right:0; bottom:0; height:56%; z-index:10; overflow:hidden;">
+        <div class="pool-wave-anim" style="width:200%; height:32px; display:flex;">
+          <svg style="width:50%; height:100%;" viewBox="0 0 600 40" preserveAspectRatio="none">
+            <path d="M0,20 Q75,0 150,20 T300,20 T450,20 T600,20 L600,40 L0,40 Z" fill="#0284C7"/>
+            <path d="M0,24 Q75,8 150,24 T300,24 T450,24 T600,24 L600,40 L0,40 Z" fill="#0EA5E9" opacity="0.85"/>
+          </svg>
+          <svg style="width:50%; height:100%;" viewBox="0 0 600 40" preserveAspectRatio="none">
+            <path d="M0,20 Q75,0 150,20 T300,20 T450,20 T600,20 L600,40 L0,40 Z" fill="#0284C7"/>
+            <path d="M0,24 Q75,8 150,24 T300,24 T450,24 T600,24 L600,40 L0,40 Z" fill="#0EA5E9" opacity="0.85"/>
+          </svg>
+        </div>
+        <div style="width:100%; height:100%; background:linear-gradient(to bottom, #0EA5E9, #0284C7, #1E3A8A); position:relative;">
+          <span style="position:absolute; top:8px; right:16px; font-size:10px; font-weight:800; text-transform:uppercase; color:rgba(255,255,255,0.75);">
+            🏊‍♂️ LTED POOL • DEPTH: 2026
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SLIDE 10: 3D ROTATING CHRISTMAS TREE & STAFF BAUBLES      -->
+    <!-- ========================================================= -->
+    <section class="slide halftone-dots-light" data-index="9" data-bg="radial-gradient(circle, #1ED760, #8C30F5)" style="background-color: #121212; color: #ffffff;">
+      <div class="anim-item delay-1 text-center">
+        <span class="kicker-pill" style="background:#1ED760; color:#121212;">
+          Official 2026 Recap Poster
+        </span>
+        <h2 class="font-wrapped" style="font-size:21px; line-height:1.2; color:#ffffff; margin-top:4px;">
+          Calm, Caffeinated &amp; Unflappable
+        </h2>
+      </div>
+
+      <!-- Christmas Tree Scene with Rotating 3D Staff Baubles & "Well done Team" Sign -->
+      <div style="position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:4px 0;">
+        <!-- Illuminated "Well done Team" Sign -->
+        <div class="well-done-sign" style="z-index:20; margin-bottom:2px; padding:4px 16px; border-radius:9999px; background:#D7FF00; color:#121212; border:2px solid #121212; font-weight:900; font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+          <span>🎄</span>
+          <span>Well done Team</span>
+          <span>✨</span>
+        </div>
+
+        <!-- True 3D Rotating Tree & Orbiting Staff Baubles Canvas (Zero External CDNs) -->
+        <div id="xmas-tree-stage" class="xmas-3d-viewport">
+          <canvas id="xmas-3d-canvas"></canvas>
+        </div>
+
+        <!-- Compact Wrapped Present Under the Tree (Opens Rick Astley) -->
+        <a id="rick-present-btn"
+           href="https://www.youtube.com/watch?v=Aq5WXmQQooo"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="Tap to Open Gift"
+           class="rick-present-box interactive-layer wrapped-box"
+           style="position:relative; margin-top:4px; width:196px; min-height:48px; background:#FF2E93; color:#ffffff; border-radius:14px; padding:12px 12px 10px 12px; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer;">
+          <!-- Present Lid -->
+          <div style="pointer-events:none; position:absolute; top:-8px; left:-4px; right:-4px; height:12px; border-radius:6px; background:#FF2E93; border:2px solid #121212;"></div>
+          <!-- Vertical Gold/Lime Ribbon -->
+          <div style="pointer-events:none; position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%); width:12px; background:#D7FF00; border-left:1.5px solid #121212; border-right:1.5px solid #121212;"></div>
+          <!-- Ribbon Bow -->
+          <div style="pointer-events:none; position:absolute; top:-16px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:2px;">
+            <span style="width:14px; height:10px; border-radius:9999px; background:#D7FF00; border:2px solid #121212; transform:rotate(-12deg);"></span>
+            <span style="width:14px; height:10px; border-radius:9999px; background:#D7FF00; border:2px solid #121212; transform:rotate(12deg);"></span>
+          </div>
+
+          <!-- Gift Tag Badge -->
+          <div style="pointer-events:none; position:relative; z-index:10; background:#121212; color:#D7FF00; padding:6px 12px; border-radius:8px; border:1.5px solid #D7FF00; margin-top:2px;">
+            <span class="font-wrapped" style="font-size:11px; display:block; line-height:1;">
+              🎁 Tap to Open Gift
+            </span>
+            <span style="font-size:9px; font-weight:700; color:#1ED760; display:block; margin-top:2px;">
+              2026 Team Bonus ↗
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Gift Unwrapped Modal -->
+      <div id="gift-fallback-modal">
+        <div style="background:#121212; color:#ffffff; border:2.5px solid #D7FF00; border-radius:24px; padding:20px; max-width:320px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.9);">
+          <span style="font-size:36px; display:block; margin-bottom:4px;">🕺🎶</span>
+          <h3 class="font-wrapped" style="font-size:18px; color:#D7FF00;">You Got Rickrolled, Team!</h3>
+          <p style="font-size:12px; font-weight:700; color:rgba(255,255,255,0.85); margin-top:6px; line-height:1.4;">
+            “Never gonna give LTED up, never gonna let AUT down!” 🎄✨
+          </p>
+          <a href="https://www.youtube.com/watch?v=Aq5WXmQQooo"
+             target="_blank"
+             rel="noopener noreferrer"
+             style="margin-top:14px; width:100%; padding:12px 16px; border-radius:9999px; background:#1ED760; color:#121212; font-weight:900; font-size:12px; display:block; text-decoration:none;">
+            Watch on YouTube ↗
+          </a>
+          <button type="button" id="copy-gift-link-btn" style="margin-top:10px; width:100%; padding:10px 16px; border-radius:9999px; background:#FF2E93; color:#ffffff; border:none; font-weight:900; font-size:12px; cursor:pointer;">
+            Copy YouTube Link
+          </button>
+          <button type="button" id="close-gift-modal-btn" style="margin-top:10px; width:100%; padding:8px; background:transparent; border:none; font-size:12px; font-weight:700; color:rgba(255,255,255,0.75); cursor:pointer;">
+            Back to Tree
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="anim-item delay-3 interactive-layer flex-col" style="gap:6px;">
+        <button id="copy-btn" class="cta-btn-green" style="padding:11px 16px; font-size:14px;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span id="copy-label">Copy Summary</span>
+        </button>
+
+        <button id="replay-btn" style="width:100%; padding:8px 16px; border-radius:9999px; background:rgba(255,255,255,0.15); color:#ffffff; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; border:1px solid rgba(255,255,255,0.2);">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Replay Wrapped</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation Footer Bar -->
+    <footer class="story-footer">
+      <button id="mobile-prev" class="footer-pill">← Prev</button>
+      <span id="slide-counter" class="footer-pill" style="cursor:default;">1 / 10</span>
+      <button id="mobile-next" class="footer-pill">Next →</button>
+    </footer>
+
+  </main>
+
+  <!-- Desktop Next Button -->
+  <button id="desktop-next" aria-label="Next Slide" class="desktop-nav-btn">
+    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+  </button>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast">
+    Copied LTED 2026 Wrapped summary to clipboard!
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * PROCEDURAL WEB AUDIO API TEAMS CALL TECHNO REMIX (128 BPM)
+     * ============================================================================
+     */
+    class TeamsTechnoRemixEngine {
+      constructor() {
+        this.ctx = null;
+        this.isPlaying = false;
+        this.isMuted = false;
+        this.step = 0;
+        this.tempo = 128;
+        this.timerId = null;
+        this.masterGain = null;
+
+        this.stabs = [
+          [53, 60, 63, 67, 70],
+          [49, 56, 60, 63, 68],
+          [51, 58, 63, 65, 70],
+          [48, 55, 60, 63, 67]
+        ];
+
+        this.acidBass = [
+          [41, 41, 53, 41, 44, 41, 48, 41, 41, 53, 41, 46, 48, 41, 51, 48],
+          [37, 37, 49, 37, 41, 37, 44, 37, 37, 49, 37, 41, 44, 37, 48, 44],
+          [39, 39, 51, 39, 43, 39, 46, 39, 39, 51, 39, 44, 46, 39, 49, 46],
+          [36, 36, 48, 36, 39, 36, 43, 36, 36, 48, 36, 41, 43, 36, 46, 43]
+        ];
+
+        this.teamsRingHook = [
+          72, 0, 77, 80, 0, 77, 84, 0,
+          82, 0, 80, 77, 0, 75, 77, 0,
+          72, 0, 77, 80, 0, 84, 87, 0,
+          84, 80, 77, 0, 80, 0, 77, 0
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          this.ctx = new AudioContext();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.25;
+          this.masterGain.connect(this.ctx.destination);
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      start() {
+        this.init();
+        if (!this.ctx || this.isPlaying) return;
+        this.isPlaying = true;
+        this.isMuted = false;
+        this.masterGain.gain.setTargetAtTime(0.25, this.ctx.currentTime, 0.05);
+
+        const sixteenthMs = (60 / this.tempo / 4) * 1000;
+        this.tick();
+        this.timerId = setInterval(() => this.tick(), sixteenthMs);
+        this.updateUI();
+      }
+
+      toggle() {
+        if (!this.ctx) {
+          this.start();
+          return;
+        }
+        if (this.isPlaying && !this.isMuted) {
+          this.isMuted = true;
+          this.masterGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05);
+        } else {
+          this.init();
+          this.isMuted = false;
+          this.masterGain.gain.setTargetAtTime(0.25, this.ctx.currentTime, 0.05);
+          if (!this.isPlaying) this.start();
+        }
+        this.updateUI();
+      }
+
+      tick() {
+        if (!this.isPlaying || this.isMuted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const bar = Math.floor(this.step / 16) % 4;
+        const s = this.step % 16;
+
+        if (s % 4 === 0) this.playTechnoKick(now);
+        if (s === 4 || s === 12) this.playClap(now);
+        if (s % 4 === 2) {
+          this.playHat(now, 0.09, 0.12);
+        } else if (s % 2 === 1) {
+          this.playHat(now, 0.035, 0.045);
+        }
+
+        const bassMidi = this.acidBass[bar][s];
+        if (bassMidi > 0) this.playAcidBass(bassMidi, now, 0.12, s % 4 === 2);
+
+        if (s === 3 || s === 6 || s === 11) {
+          this.playRaveStab(this.stabs[bar], now, 0.15);
+        }
+
+        if (s % 2 === 0) {
+          const hookIdx = Math.floor(this.step / 2) % this.teamsRingHook.length;
+          const hookMidi = this.teamsRingHook[hookIdx];
+          if (hookMidi > 0) this.playTeamsRingBell(hookMidi, now, 0.21);
+        }
+
+        if (bar === 3 && s === 12) {
+          this.playTeamsMessageChime(now);
+        }
+
+        this.step = (this.step + 1) % 64;
+      }
+
+      playTechnoKick(time) {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(160, time);
+        osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+        gain.gain.setValueAtTime(0.75, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + 0.17);
+      }
+
+      playClap(time) {
+        const bufferSize = Math.floor(this.ctx.sampleRate * 0.14);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1650;
+        filter.Q.value = 0.85;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.3, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(time);
+      }
+
+      playHat(time, dur, vol) {
+        const bufferSize = Math.floor(this.ctx.sampleRate * dur);
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 7600;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(vol, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        noise.start(time);
+      }
+
+      playAcidBass(midi, time, duration, accent = false) {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(this.midiToFreq(midi), time);
+        filter.type = 'lowpass';
+        filter.Q.value = accent ? 8.5 : 5.5;
+        filter.frequency.setValueAtTime(accent ? 1650 : 980, time);
+        filter.frequency.exponentialRampToValueAtTime(175, time + duration);
+        gain.gain.setValueAtTime(accent ? 0.26 : 0.21, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(time);
+        osc.stop(time + duration + 0.02);
+      }
+
+      playRaveStab(notes, time, duration) {
+        notes.forEach((midi) => {
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(this.midiToFreq(midi), time);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2200, time);
+          filter.frequency.exponentialRampToValueAtTime(420, time + duration);
+          gain.gain.setValueAtTime(0.055, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(time);
+          osc.stop(time + duration + 0.02);
+        });
+      }
+
+      playTeamsRingBell(midi, time, duration) {
+        const fundamental = this.midiToFreq(midi);
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(fundamental, time);
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(fundamental * 2, time);
+        const overtoneGain = this.ctx.createGain();
+        overtoneGain.gain.setValueAtTime(0.045, time);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.14, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(this.masterGain);
+        osc1.start(time);
+        osc2.start(time);
+        osc1.stop(time + duration + 0.02);
+        osc2.stop(time + duration + 0.02);
+      }
+
+      playTeamsMessageChime(time) {
+        const notes = [80, 87];
+        notes.forEach((midi, idx) => {
+          const t = time + idx * 0.095;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(this.midiToFreq(midi), t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.13, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      playTransitionSfx(direction = 1) {
+        if (!this.ctx || this.isMuted) return;
+        const now = this.ctx.currentTime;
+        const notes = direction > 0 ? [80, 87] : [87, 80];
+        notes.forEach((midi, idx) => {
+          const t = now + idx * 0.075;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(this.midiToFreq(midi), t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.1, t + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(t);
+          osc.stop(t + 0.18);
+        });
+      }
+
+      updateUI() {
+        const label = document.getElementById('audio-label');
+        const eq = document.getElementById('eq-bars');
+        const nowPlaying = document.getElementById('now-playing-tag');
+        if (this.isPlaying && !this.isMuted) {
+          label.textContent = 'Sound On';
+          eq.classList.add('playing');
+          if (nowPlaying) nowPlaying.classList.add('visible');
+        } else {
+          label.textContent = 'Muted';
+          eq.classList.remove('playing');
+          if (nowPlaying) nowPlaying.classList.remove('visible');
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * WRAPPED STORY CONTROLLER & PURE CSS 3D CHRISTMAS TREE (10 SLIDES)
+     * ============================================================================
+     */
+    const synth = new TeamsTechnoRemixEngine();
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    let autoAdvance = true;
+    let progressInterval = null;
+    let progressPercent = 0;
+    let rickRollTimer = null;
+    let treeDropStartTime = 0;
+    let treeAnimStarted = false;
+    const SLIDE_DURATION_MS = 8000;
+
+    const monthlyData = [
+      { month: 'Jan', count: 260, pct: 58, color: '#121212' },
+      { month: 'Feb', count: 450, pct: 100, color: '#FF2E93' },
+      { month: 'Mar', count: 320, pct: 71, color: '#121212' },
+      { month: 'Apr', count: 250, pct: 56, color: '#121212' },
+      { month: 'May', count: 310, pct: 69, color: '#121212' },
+      { month: 'Jun', count: 390, pct: 87, color: '#8C30F5' },
+      { month: 'Jul', count: 345, pct: 77, color: '#8C30F5' },
+      { month: 'Aug', count: 210, pct: 47, color: '#2563EB' },
+      { month: 'Sep', count: 215, pct: 48, color: '#121212' },
+      { month: 'Oct', count: 215, pct: 48, color: '#121212' },
+      { month: 'Nov', count: 230, pct: 51, color: '#121212' },
+      { month: 'Dec', count: 25,  pct: 14, color: '#FF5722' }
+    ];
+
+    function initProgressBars() {
+      const container = document.getElementById('progress-container');
+      if (!container) return;
+      container.innerHTML = '';
+      for (let i = 0; i < totalSlides; i++) {
+        const track = document.createElement('div');
+        track.className = 'progress-track';
+        track.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+        });
+
+        const fill = document.createElement('div');
+        fill.id = `prog-fill-${i}`;
+        fill.className = 'progress-fill';
+        fill.style.width = i < currentSlide ? '100%' : '0%';
+
+        track.appendChild(fill);
+        container.appendChild(track);
+      }
+    }
+
+    function initMonthlyChart() {
+      const container = document.getElementById('monthly-bars');
+      if (!container) return;
+      const readout = document.getElementById('month-readout');
+      container.innerHTML = '';
+
+      monthlyData.forEach((d) => {
+        const col = document.createElement('div');
+        col.style.cssText = 'flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; cursor:pointer;';
+
+        const bar = document.createElement('div');
+        bar.className = 'month-bar';
+        bar.style.backgroundColor = d.color;
+        bar.dataset.targetHeight = `${d.pct}%`;
+        bar.title = `${d.month} 2026: ~${d.count} cases`;
+
+        col.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (readout) readout.textContent = `${d.month}: ~${d.count} cases`;
+        });
+
+        col.appendChild(bar);
+        container.appendChild(col);
+      });
+    }
+
+    function initChristmasTree() {
+      const canvas = document.getElementById('xmas-3d-canvas');
+      if (!canvas || treeAnimStarted) return;
+      treeAnimStarted = true;
+      const ctx = canvas.getContext('2d');
+
+      // Exact list of 22 staff names (Lisa positioned down at Anniemie's lower tier)
+      const staffNames = [
+        'Mercy', 'Sally', 'Asif', 'Metti', 'Metti', 'Sonia', 'Samirah', 'Lisa',
+        'Debra', 'Briar', 'Jen', 'Jenny', 'Dennis', 'Wen', 'Angela', 'Jason',
+        'Emma', 'Nuskiya', 'Nell', 'John', 'Anniemie', 'Scott'
+      ];
+
+      const baubleThemes = [
+        { bg: '#FF2E93', text: '#FFFFFF' },
+        { bg: '#D7FF00', text: '#121212' },
+        { bg: '#00F5D4', text: '#121212' },
+        { bg: '#FFF8E7', text: '#121212' },
+        { bg: '#8C30F5', text: '#FFFFFF' },
+        { bg: '#FF5722', text: '#FFFFFF' }
+      ];
+
+      const anniemicProgress = staffNames.indexOf('Anniemie') / (staffNames.length - 1);
+
+      const baubles = staffNames.map((name, idx) => {
+        const isLisa = name === 'Lisa';
+        const theme = isLisa
+          ? { bg: '#D7FF00', text: '#121212' }
+          : baubleThemes[idx % baubleThemes.length];
+
+        const progress = idx / (staffNames.length - 1);
+        const effProgress = isLisa ? anniemicProgress : progress;
+
+        // 3D conical coordinates in tree space (y from -1.25 top to +1.05 bottom)
+        const targetY = -1.18 + effProgress * 2.15;
+        const radius = 0.42 + effProgress * 0.92;
+        const angle = idx * 2.39996 + (isLisa ? 0.55 : 0);
+
+        return {
+          name,
+          bg: theme.bg,
+          text: theme.text,
+          targetY,
+          radius,
+          angle,
+          delay: idx * 65
+        };
+      });
+
+      // Fairy lights around the 3D tree
+      const fairyLights = Array.from({ length: 24 }, (_, i) => {
+        const p = i / 23;
+        return {
+          y: -1.1 + p * 2.05,
+          radius: 0.36 + p * 0.88,
+          angle: i * 1.85,
+          color: ['#FF2E93', '#D7FF00', '#00F5D4', '#FFFFFF'][i % 4],
+          phase: i * 0.7
+        };
+      });
+
+      let treeAngle = 0;
+
+      function renderTree(now) {
+        requestAnimationFrame(renderTree);
+
+        const stage = document.getElementById('xmas-tree-stage');
+        if (!stage) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = stage.clientWidth || 360;
+        const h = stage.clientHeight || 272;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h * 0.53;
+        const scale = Math.min(w, h) * 0.34;
+        const fov = 4.6;
+
+        treeAngle += 0.014;
+        const elapsedSinceOpen = treeDropStartTime ? (now - treeDropStartTime) : 9999;
+
+        function project(x, y, z) {
+          const persp = fov / (fov + z);
+          return {
+            sx: cx + x * scale * persp,
+            sy: cy + y * scale * persp,
+            persp,
+            z
+          };
+        }
+
+        // Draw Tree Trunk & Pink Base Stand
+        ctx.fillStyle = '#78350F';
+        ctx.strokeStyle = '#121212';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - scale * 0.16, cy + scale * 1.0, scale * 0.32, scale * 0.34, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FF2E93';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + scale * 1.35, scale * 0.55, scale * 0.11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw 3D-shaded 3-Tiered Evergreen Cones (with subtle rotation facet shading)
+        const tiers = [
+          { topY: -0.35, botY: 1.05, botR: 1.28, colorLeft: '#15803D', colorRight: '#166534' },
+          { topY: -0.85, botY: 0.35, botR: 1.02, colorLeft: '#16A34A', colorRight: '#15803D' },
+          { topY: -1.35, botY: -0.25, botR: 0.74, colorLeft: '#1ED760', colorRight: '#16A34A' }
+        ];
+
+        const sway = Math.sin(treeAngle * 2) * 0.03;
+
+        tiers.forEach((t) => {
+          const apexX = cx + sway * scale;
+          const apexY = cy + t.topY * scale;
+          const leftX = cx - t.botR * scale;
+          const rightX = cx + t.botR * scale;
+          const baseY = cy + t.botY * scale;
+          const midX = cx + Math.sin(treeAngle) * t.botR * 0.28 * scale;
+
+          // Left sunlit facet
+          ctx.fillStyle = t.colorLeft;
+          ctx.beginPath();
+          ctx.moveTo(apexX, apexY);
+          ctx.lineTo(leftX, baseY);
+          ctx.quadraticCurveTo(cx, baseY + scale * 0.14, midX, baseY + scale * 0.08);
+          ctx.closePath();
+          ctx.fill();
+
+          // Right shaded facet
+          ctx.fillStyle = t.colorRight;
+          ctx.beginPath();
+          ctx.moveTo(apexX, apexY);
+          ctx.lineTo(midX, baseY + scale * 0.08);
+          ctx.quadraticCurveTo(cx + t.botR * 0.5 * scale, baseY + scale * 0.12, rightX, baseY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Crisp outline
+          ctx.strokeStyle = '#121212';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(apexX, apexY);
+          ctx.lineTo(leftX, baseY);
+          ctx.quadraticCurveTo(cx, baseY + scale * 0.16, rightX, baseY);
+          ctx.closePath();
+          ctx.stroke();
+        });
+
+        // Draw 3D Rotating Golden Star on Exact Top Apex
+        const starX = cx + sway * scale;
+        const starY = cy - 1.43 * scale;
+        const starWidthScale = 0.72 + 0.28 * Math.abs(Math.cos(treeAngle * 1.5));
+        ctx.save();
+        ctx.translate(starX, starY);
+        ctx.scale(starWidthScale, 1);
+        ctx.shadowColor = '#D7FF00';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#D7FF00';
+        ctx.strokeStyle = '#121212';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? scale * 0.25 : scale * 0.11;
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Collect all 3D items (fairy lights + 22 round staff baubles) and depth-sort by Z
+        const renderQueue = [];
+
+        fairyLights.forEach((fl) => {
+          const a = fl.angle + treeAngle;
+          const x = Math.sin(a) * fl.radius;
+          const z = Math.cos(a) * fl.radius;
+          const p = project(x, fl.y, z);
+          renderQueue.push({
+            type: 'light',
+            z: p.z,
+            sx: p.sx,
+            sy: p.sy,
+            persp: p.persp,
+            color: fl.color,
+            phase: fl.phase
+          });
+        });
+
+        baubles.forEach((b) => {
+          const localTime = Math.max(0, elapsedSinceOpen - b.delay);
+          const dropDur = 850;
+          let yOffset = 0;
+          let alpha = 1;
+
+          if (localTime < dropDur) {
+            const t = localTime / dropDur;
+            // Elastic bounce drop onto branch
+            const easeOut = 1 - Math.pow(1 - t, 3);
+            const bounce = Math.sin(t * Math.PI * 2.5) * (1 - t) * 0.28;
+            yOffset = -(1 - easeOut) * 2.6 + bounce;
+            alpha = Math.min(1, t * 2.5);
+          }
+
+          const a = b.angle + treeAngle;
+          const x = Math.sin(a) * b.radius;
+          const z = Math.cos(a) * b.radius;
+          const p = project(x, b.targetY + yOffset, z);
+
+          renderQueue.push({
+            type: 'bauble',
+            z: p.z,
+            sx: p.sx,
+            sy: p.sy,
+            persp: p.persp,
+            alpha,
+            name: b.name,
+            bg: b.bg,
+            text: b.text
+          });
+        });
+
+        // Painter's algorithm: draw back-to-front (largest Z first)
+        renderQueue.sort((a, b) => b.z - a.z);
+
+        renderQueue.forEach((item) => {
+          if (item.type === 'light') {
+            if (item.z > 0.25) return; // Hide lights behind solid tree trunk/foliage
+            const blink = 0.55 + 0.45 * Math.sin(now * 0.006 + item.phase);
+            const r = 4.2 * item.persp * (0.85 + blink * 0.35);
+            ctx.save();
+            ctx.globalAlpha = blink;
+            ctx.fillStyle = item.color;
+            ctx.shadowColor = item.color;
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.arc(item.sx, item.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            const r = 20.5 * item.persp;
+            ctx.save();
+            ctx.globalAlpha = item.alpha;
+
+            // Metallic gold cap on top of round bauble
+            ctx.fillStyle = '#D7FF00';
+            ctx.strokeStyle = '#121212';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(item.sx - r * 0.24, item.sy - r - r * 0.18, r * 0.48, r * 0.24, 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Glossy spherical bauble body
+            const grad = ctx.createRadialGradient(
+              item.sx - r * 0.3,
+              item.sy - r * 0.3,
+              r * 0.1,
+              item.sx,
+              item.sy,
+              r
+            );
+            grad.addColorStop(0, '#FFFFFF');
+            grad.addColorStop(0.28, item.bg);
+            grad.addColorStop(1, item.bg);
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#121212';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(item.sx, item.sy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Specular highlight dot
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(item.sx - r * 0.32, item.sy - r * 0.34, r * 0.22, r * 0.12, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Staff member name centered on front of bauble
+            if (item.z < 0.45) {
+              ctx.fillStyle = item.text;
+              const fontSize = Math.max(7.5, Math.round(9.5 * item.persp));
+              ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(item.name, item.sx, item.sy + 0.5);
+            }
+
+            ctx.restore();
+          }
+        });
+
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderTree);
+    }
+
+    function animateCounter(el, duration = 1150) {
+      if (!el) return;
+      const target = parseInt(el.dataset.target, 10);
+      const startTime = performance.now();
+
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const currentVal = Math.floor(eased * target);
+        el.textContent = currentVal.toLocaleString();
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target.toLocaleString();
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    function triggerSlideAnimations(index) {
+      if (index === 1) {
+        animateCounter(document.getElementById('counter-cases'), 1250);
+        setTimeout(() => {
+          document.querySelectorAll('.month-bar').forEach((bar) => {
+            bar.style.height = bar.dataset.targetHeight;
+          });
+        }, 160);
+      } else {
+        document.querySelectorAll('.month-bar').forEach((bar) => {
+          bar.style.height = '0%';
+        });
+      }
+
+      const activeSlideEl = slides[index];
+      document.querySelectorAll('.genre-fill').forEach((fill) => {
+        fill.style.width = '0%';
+      });
+      setTimeout(() => {
+        activeSlideEl.querySelectorAll('.genre-fill').forEach((fill) => {
+          fill.style.width = fill.dataset.width;
+        });
+      }, 180);
+
+      if (index === 3) {
+        animateCounter(document.getElementById('counter-cups'), 1200);
+      }
+
+      if (index === 4) {
+        animateCounter(document.getElementById('counter-dms'), 1050);
+      }
+
+      const ring = document.getElementById('faculty-ring');
+      if (index === 5 && ring) {
+        const circumference = 163.36;
+        const offset = circumference - (0.68 * circumference);
+        setTimeout(() => {
+          ring.style.strokeDashoffset = offset;
+        }, 220);
+      } else if (ring) {
+        ring.style.strokeDashoffset = 163.36;
+      }
+
+      clearTimeout(rickRollTimer);
+      const rickPresent = document.getElementById('rick-present-btn');
+      const tapLeft = document.getElementById('tap-left');
+      const tapRight = document.getElementById('tap-right');
+
+      if (index === totalSlides - 1) {
+        treeDropStartTime = performance.now();
+        if (tapLeft) tapLeft.style.pointerEvents = 'none';
+        if (tapRight) tapRight.style.pointerEvents = 'none';
+
+        if (rickPresent) rickPresent.classList.remove('revealed');
+        rickRollTimer = setTimeout(() => {
+          if (rickPresent) rickPresent.classList.add('revealed');
+        }, 1100);
+      } else {
+        if (tapLeft) tapLeft.style.pointerEvents = 'auto';
+        if (tapRight) tapRight.style.pointerEvents = 'auto';
+        if (rickPresent) rickPresent.classList.remove('revealed');
+      }
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= totalSlides) index = totalSlides - 1;
+
+      const direction = index >= currentSlide ? 1 : -1;
+      if (index !== currentSlide) {
+        synth.playTransitionSfx(direction);
+      }
+
+      currentSlide = index;
+      progressPercent = 0;
+
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === currentSlide);
+        slide.scrollTop = 0;
+      });
+
+      const bgStyle = slides[currentSlide].dataset.bg;
+      if (bgStyle) {
+        document.getElementById('ambient-bg').style.background = bgStyle;
+      }
+
+      for (let i = 0; i < totalSlides; i++) {
+        const fill = document.getElementById(`prog-fill-${i}`);
+        if (fill) {
+          fill.style.width = i < currentSlide ? '100%' : '0%';
+        }
+      }
+
+      document.getElementById('slide-counter').textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      triggerSlideAnimations(currentSlide);
+      restartAutoTimer();
+    }
+
+    function nextSlide() {
+      if (currentSlide < totalSlides - 1) {
+        goToSlide(currentSlide + 1);
+      } else {
+        progressPercent = 100;
+        const fill = document.getElementById(`prog-fill-${currentSlide}`);
+        if (fill) fill.style.width = '100%';
+        clearInterval(progressInterval);
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        goToSlide(currentSlide - 1);
+      } else {
+        goToSlide(0);
+      }
+    }
+
+    function restartAutoTimer() {
+      clearInterval(progressInterval);
+      if (!autoAdvance) return;
+
+      if (currentSlide === 0 || currentSlide === totalSlides - 1) {
+        const fill = document.getElementById(`prog-fill-${currentSlide}`);
+        if (fill && currentSlide === totalSlides - 1) fill.style.width = '100%';
+        return;
+      }
+
+      const tickMs = 50;
+      const increment = (tickMs / SLIDE_DURATION_MS) * 100;
+
+      progressInterval = setInterval(() => {
+        if (!autoAdvance) return;
+        progressPercent += increment;
+        const fill = document.getElementById(`prog-fill-${currentSlide}`);
+        if (fill) {
+          fill.style.width = `${Math.min(progressPercent, 100)}%`;
+        }
+        if (progressPercent >= 100) {
+          clearInterval(progressInterval);
+          nextSlide();
+        }
+      }, tickMs);
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2800);
+    }
+
+    function copySummaryToClipboard() {
+      const summaryText = [
+        "🎧 LTED WRAPPED 2026 — Office of Learning, Teaching & Education Design (AUT)",
+        "✨ Aura: Calm, Caffeinated & Unflappable",
+        "",
+        "📊 2026 Queue on Repeat: 3,260+ Cases Logged (Peak: Feb ~450)",
+        "🏆 Top Genres: #1 Learning Tech (~2,000+), #2 System Team (~850+), #3 Learning Design (~350+), #4 LTED Leads (~45+)",
+        "☕ Caffeine & Tea Soundtrack: ~8,200+ Cups Consumed across 21 staff (~5,100 coffees & ~3,100 teas)",
+        "💬 VIP Backstage Pass: 147 Private Teams DMs bypassing the portal",
+        "💿 Greatest Hits: 46 LTED Projects • 56 Learn Workshops (712 staff attended!) • 15/22 AUT Faculty Projects (68%)",
+        "🏊 POOLs Showcase (Slow & steady wins the race!): 9 courses applied POOLs — COM719, EDST7125, HRMG701, BSYS842, ARCG810, LAWS791, LAWS510, ENBU614, MAOH701",
+        "⚠️ Skipping Vinyl: Canvas, Mahara & Turnitin outages + Staff Dishwasher broke 3×!",
+        "🎉 Team Vibes: 44 All-Staff Meetings (some cancelled!), 8 Social Events, Briar & Jen appointed Senior Learning Designers, Dr. Angela defended her PhD (getting capped! 🎓) & named a Hiwa-i-te-Rangi Award Finalist at the AUT Matariki Awards, Nell & John won the 2026 CAULLT Academic Development Peers' Choice Award!",
+        "🎄 Well done Team: Mercy, Sally, Asif, Metti, Metti, Sonia, Samirah, Lisa, Debra, Briar, Jen, Jenny, Dennis, Wen, Angela, Jason, Emma, Nuskiya, Nell, John, Anniemie & Scott!",
+        "",
+        "#AUT #LTEDWrapped2026"
+      ].join("\n");
+
+      const textArea = document.createElement("textarea");
+      textArea.value = summaryText;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.select();
+
+      try {
+        document.execCommand('copy');
+        showToast("Copied LTED 2026 Wrapped recap to share!");
+        const copyLabel = document.getElementById('copy-label');
+        copyLabel.textContent = "Copied to Clipboard!";
+        setTimeout(() => {
+          copyLabel.textContent = "Copy Summary";
+        }, 2500);
+      } catch (err) {
+        showToast("Unable to copy automatically — please copy manually.");
+      }
+
+      document.body.removeChild(textArea);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initProgressBars();
+      initMonthlyChart();
+      initChristmasTree();
+
+      document.getElementById('start-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        synth.start();
+        goToSlide(1);
+      });
+
+      document.getElementById('audio-toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        synth.toggle();
+      });
+
+      document.getElementById('autoplay-toggle').addEventListener('click', (e) => {
+        e.stopPropagation();
+        autoAdvance = !autoAdvance;
+        const dot = document.getElementById('autoplay-dot');
+        const label = document.getElementById('autoplay-label');
+        if (autoAdvance) {
+          dot.classList.remove('off');
+          label.textContent = 'Auto';
+          restartAutoTimer();
+          showToast("Auto-advance enabled");
+        } else {
+          dot.classList.add('off');
+          label.textContent = 'Manual';
+          clearInterval(progressInterval);
+          showToast("Manual navigation mode");
+        }
+      });
+
+      document.getElementById('tap-left').addEventListener('click', prevSlide);
+      document.getElementById('tap-right').addEventListener('click', () => {
+        if (currentSlide === 0 && !synth.isPlaying) synth.start();
+        nextSlide();
+      });
+      document.getElementById('mobile-prev').addEventListener('click', prevSlide);
+      document.getElementById('mobile-next').addEventListener('click', nextSlide);
+      document.getElementById('desktop-prev').addEventListener('click', prevSlide);
+      document.getElementById('desktop-next').addEventListener('click', nextSlide);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') {
+          e.preventDefault();
+          if (currentSlide === 0 && !synth.isPlaying) synth.start();
+          nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevSlide();
+        }
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const frame = document.getElementById('story-frame');
+      frame.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+      }, { passive: true });
+
+      frame.addEventListener('touchend', (e) => {
+        if (e.target.closest('a, button, .interactive-layer')) return;
+        const touchEndX = e.changedTouches[0].screenX;
+        const touchEndY = e.changedTouches[0].screenY;
+        const diffX = touchStartX - touchEndX;
+        const diffY = touchStartY - touchEndY;
+        if (Math.abs(diffX) > 55 && Math.abs(diffX) > Math.abs(diffY) * 1.4) {
+          if (diffX > 0) nextSlide();
+          else prevSlide();
+        }
+      }, { passive: true });
+
+      document.getElementById('copy-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        copySummaryToClipboard();
+      });
+
+      document.getElementById('replay-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(0);
+      });
+
+      const rickPresentBtn = document.getElementById('rick-present-btn');
+      const giftModal = document.getElementById('gift-fallback-modal');
+      const copyGiftLinkBtn = document.getElementById('copy-gift-link-btn');
+      const closeGiftModalBtn = document.getElementById('close-gift-modal-btn');
+
+      if (rickPresentBtn) {
+        rickPresentBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ytUrl = 'https://www.youtube.com/watch?v=Aq5WXmQQooo';
+          try {
+            window.open(ytUrl, '_blank', 'noopener,noreferrer');
+          } catch (err) {
+            // Fallback modal handles restricted webviews
+          }
+          if (giftModal) giftModal.classList.add('open');
+          showToast("🎶 Never gonna give LTED up!");
+        });
+      }
+
+      if (copyGiftLinkBtn) {
+        copyGiftLinkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ta = document.createElement('textarea');
+          ta.value = 'https://www.youtube.com/watch?v=Aq5WXmQQooo';
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast("Copied gift link to clipboard!");
+        });
+      }
+
+      if (closeGiftModalBtn && giftModal) {
+        closeGiftModalBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          giftModal.classList.remove('open');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
